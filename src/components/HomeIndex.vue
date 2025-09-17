@@ -26,15 +26,7 @@
   <p>当前位置为：经度：{{position.latitude}};纬度：{{position.longitude}}</p>
 </template>
 <script setup>
-import {Camera, CameraResultType, CameraSource} from '@capacitor/camera';
 import { ref } from 'vue'
-import {Geolocation} from "@capacitor/geolocation";
-import {
-  CapacitorBarcodeScannerCameraDirection, CapacitorBarcodeScannerScanOrientation,
-  CapacitorBarcodeScannerTypeHintALLOption
-} from "@capacitor/barcode-scanner/dist/esm/definitions";
-import {CapacitorBarcodeScanner} from "@capacitor/barcode-scanner";
-import { FilePicker } from '@capawesome/capacitor-file-picker';
 let imageUrl = ref("");
 let scannerData = ref(null);
 let position = ref(
@@ -47,6 +39,7 @@ let position = ref(
 let fileData = ref(null);
 //拍照功能
 async function takePicture (){
+  const { Camera, CameraResultType, CameraSource } = await import('@capacitor/camera')
   const photo = await Camera.getPhoto({
     quality: 90,
     allowEditing: true,
@@ -62,6 +55,8 @@ async function takePicture (){
 }
 
 async function scanBarcode(){
+  const { CapacitorBarcodeScanner } = await import('@capacitor/barcode-scanner')
+  const { CapacitorBarcodeScannerTypeHintALLOption, CapacitorBarcodeScannerCameraDirection, CapacitorBarcodeScannerScanOrientation } = await import('@capacitor/barcode-scanner/dist/esm/definitions')
   let scanBarcodeResult = await CapacitorBarcodeScanner.scanBarcode(
       {
         hint: CapacitorBarcodeScannerTypeHintALLOption.ALL,
@@ -76,6 +71,7 @@ async function scanBarcode(){
 }
 
  async function openFile() {
+   const { FilePicker } = await import('@capawesome/capacitor-file-picker')
    const result = await FilePicker.pickFiles({
      types: ['video/*'],
    });
@@ -90,6 +86,7 @@ async function scanBarcode(){
    fileData.value = JSON.stringify(fileTemp);
  }
 async function getCurrPosition(){
+  const { Geolocation } = await import('@capacitor/geolocation')
   let currentPosition = await Geolocation.getCurrentPosition({
     timeout: 20000, // 设置 20 秒的超时
     maximumAge:60000,

@@ -1,11 +1,14 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 
-import VConsole from 'vconsole'
-// 创建 vConsole 实例
-const vConsole = new VConsole();
+// 仅在开发环境下按需引入 vconsole，避免生产包体积增大
+if (process.env.NODE_ENV === 'development') {
+  import('vconsole').then(({ default: VConsole }) => {
+    const vConsole = new VConsole();
+    vConsole.setOption('show', true)
+  }).catch(() => {})
+}
 
-vConsole.setOption('show', true); // 在开发环境下显示 vConsole
 // Above the createApp() line
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 defineCustomElements(window);

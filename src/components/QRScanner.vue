@@ -15,9 +15,6 @@
 </template>
 
 <script>
-import jsQR from 'jsqr';
-import {Camera, CameraResultType} from "@capacitor/camera";
-import {FilePicker} from "@capawesome/capacitor-file-picker";
 
 export default {
   name: 'QRScanner',
@@ -34,6 +31,7 @@ export default {
 
       try {
         // 1. 从相册选择图片
+        const { Camera, CameraResultType } = await import('@capacitor/camera')
         const image = await Camera.getPhoto({
           quality: 90,
           allowEditing: false,
@@ -48,12 +46,14 @@ export default {
         // const file = await Filesystem.readFile({
         //   path: image.path
         // });
+        const { FilePicker } = await import('@capawesome/capacitor-file-picker')
         const fileResult = await FilePicker.pickImages(
             {path: image.path}
         );
         console.log('图片地址：：：：',fileResult[0].data)
         // 3. 解码二维码
-        const qrContent = await this.decodeQRCode(fileResult[0].data);
+        const { default: jsQR } = await import('jsqr')
+        const qrContent = await this.decodeQRCode(fileResult[0].data, jsQR);
 
         // 4. 验证并打开URL
         if (this.isValidUrl(qrContent)) {
@@ -69,7 +69,7 @@ export default {
       }
     },
 
-    async decodeQRCode(base64Data) {
+    async decodeQRCode(base64Data, jsQR) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
