@@ -15,9 +15,6 @@
 </template>
 
 <script>
-import jsQR from 'jsqr';
-import {Camera, CameraResultType} from "@capacitor/camera";
-import {FilePicker} from "@capawesome/capacitor-file-picker";
 
 export default {
   name: 'QRScanner',
@@ -33,7 +30,8 @@ export default {
       this.error = null;
 
       try {
-        // 1. 从相册选择图片
+        // 1. 从相册选择图片（按需加载 Capacitor 依赖）
+        const { Camera, CameraResultType } = await import('@capacitor/camera');
         const image = await Camera.getPhoto({
           quality: 90,
           allowEditing: false,
@@ -45,9 +43,7 @@ export default {
         });
 
         // 2. 获取图片数据
-        // const file = await Filesystem.readFile({
-        //   path: image.path
-        // });
+        const { FilePicker } = await import('@capawesome/capacitor-file-picker');
         const fileResult = await FilePicker.pickImages(
             {path: image.path}
         );
@@ -82,13 +78,16 @@ export default {
             ctx.drawImage(img, 0, 0);
 
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imageData.data, imageData.width, imageData.height);
+            // 按需加载 jsqr 以减少首包体积
+            import('jsqr').then(({ default: jsQR }) => {
+              const code = jsQR(imageData.data, imageData.width, imageData.height);
 
-            if (code) {
-              resolve(code.data);
-            } else {
-              reject(new Error('未检测到二维码'));
-            }
+              if (code) {
+                resolve(code.data);
+              } else {
+                reject(new Error('未检测到二维码'));
+              }
+            }).catch(reject);
           } catch (error) {
             reject(error);
           }
